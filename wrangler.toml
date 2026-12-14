@@ -7,6 +7,7 @@ account_id = "c6bb8b56c97674434093a2f695de9fb4"
 [vars]
 GETTRANSCRIBE_API_URL = "https://api.gettranscribe.ai"
 MCP_PATH = "/mcp"
+POSTHOG_HOST = "https://us.i.posthog.com"
 # Apple vendor number for ASC finance/sales reports (filter[vendorNumber])
 APPLE_VENDOR_NUMBER = "93632439"
 
@@ -16,6 +17,7 @@ id = "f7fe61aa6a2c42179690b1112a8f30b6"
 
 # Secrets (set via: wrangler secret put <NAME>):
 # COOKIE_SECRET — random string for HMAC signing cookies (required for OAuth)
+# POSTHOG_PROJECT_TOKEN — project token for GetTranscribe (PostHog project 510168)
 # APPLE_APPSTORE_CONNECT_API_KEY — App Store Connect Key ID (admin ASC tools)
 # APPLE_APPSTORE_CONNECT_ISSUER_ID — App Store Connect Issuer ID UUID (admin ASC tools)
 # APPLE_APPSTORE_CONNECT_PRIVATE_KEY — full PEM of AuthKey_*.p8 (admin ASC tools)

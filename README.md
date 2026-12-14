@@ -52,7 +52,7 @@ Users authenticate **once** and never need to enter their API key again.
 
 ### Prerequisites
 
-- Node.js >= 18
+- Node.js >= 22.22.0
 - A [GetTranscribe](https://gettranscribe.ai) API key (`gtr_...`)
 - A Cloudflare account (for deployment)
 
@@ -65,7 +65,11 @@ npm run dev
 
 The server will start at `http://localhost:8787/mcp`.
 
+To enable MCP analytics locally, set `POSTHOG_PROJECT_TOKEN` in the ignored `.dev.vars` file. Use the project token from GetTranscribe’s PostHog project (510168). `wrangler.toml` sets the US ingestion host.
+
 ### Deploy to Cloudflare Workers
+
+To enable MCP analytics on the deployed Worker, set `POSTHOG_PROJECT_TOKEN` with `npx wrangler secret put POSTHOG_PROJECT_TOKEN`.
 
 ```bash
 npm run deploy

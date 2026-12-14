@@ -26,10 +26,17 @@
   "license": "MIT",
   "dependencies": {
     "@cloudflare/workers-oauth-provider": "^0.4.0",
-    "@modelcontextprotocol/sdk": "^1.12.1",
+    "@modelcontextprotocol/sdk": "^1.32.2",
+    "@posthog/mcp": "^1.15.1",
     "agents": "^0.9.0",
     "jose": "^6.2.8",
+    "posthog-node": "^6.9.0",
     "zod": "^4.3.6"
+  },
+  "overrides": {
+    "agents": {
+      "@modelcontextprotocol/sdk": "$@modelcontextprotocol/sdk"
+    }
   },
   "devDependencies": {
     "@cloudflare/workers-types": "^4.20250327.0",
@@ -37,7 +44,7 @@
     "wrangler": "^4.14.4"
   },
   "engines": {
-    "node": ">=18.0.0"
+    "node": ">=22.22.0"
   },
   "keywords": [
     "mcp",

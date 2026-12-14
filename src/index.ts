@@ -1,6 +1,7 @@
 import { OAuthProvider } from "@cloudflare/workers-oauth-provider";
 import { createMcpHandler } from "agents/mcp";
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
+import { instrument, PostHog } from "@posthog/mcp";
 import { registerTranscriptionTools } from "./tools/transcriptions.js";
 import { registerJobTools } from "./tools/jobs.js";
 import { registerFolderTools } from "./tools/folders.js";
@@ -22,6 +23,8 @@ export interface Env {
   /** Numeric GetTranscribe user id from OAuth props (stringified). */
   MCP_USER_ID?: string;
   MCP_PATH?: string;
+  POSTHOG_HOST?: string;
+  POSTHOG_PROJECT_TOKEN?: string;
   OAUTH_KV: KVNamespace;
   OAUTH_PROVIDER: OAuthHelpers;
   COOKIE_SECRET?: string;
@@ -461,7 +464,36 @@ const mcpHandler = {
 
     const publicOrigin = getPublicOrigin(request);
     const server = createServer(enrichedEnv, publicOrigin);
-    return createMcpHandler(server)(request, enrichedEnv, ctx);
+    const handler = createMcpHandler(server);
+    if (request.method !== "POST" || !env.POSTHOG_PROJECT_TOKEN || !env.POSTHOG_HOST) {
+      return handler(request, enrichedEnv, ctx);
+    }
+
+    const posthog = new PostHog(env.POSTHOG_PROJECT_TOKEN, {
+      host: env.POSTHOG_HOST,
+      flushInterval: 0,
+    });
+    const analytics = instrument(server, posthog, {
+      context: false,
+      captureModel: false,
+      enableConversationId: false,
+      captureParameters: false,
+      captureResponses: false,
+      captureErrorMessages: false,
+      eventProperties: () => ({ mcp_server_origin: publicOrigin }),
+    });
+
+    const response = await handler(request, enrichedEnv, ctx);
+    if (!response.body || !response.headers.get("Content-Type")?.startsWith("text/event-stream")) {
+      ctx.waitUntil(analytics.flush());
+      return response;
+    }
+
+    // The transport returns the SSE response before the tool finishes.
+    const { readable, writable } = new TransformStream<Uint8Array, Uint8Array>();
+    const responseFinished = response.body.pipeTo(writable).catch(() => {});
+    ctx.waitUntil(responseFinished.then(() => analytics.flush()));
+    return new Response(readable, response);
   },
 };
 
